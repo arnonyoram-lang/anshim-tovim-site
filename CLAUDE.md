@@ -3,7 +3,7 @@
 ## מה זה
 אתר סטטי בעברית (RTL) שהחליף את האתר של יורם ב־SITE123 (www.good-people10.co.il). החבילה והדומיין ב־SITE123 בתוקף עד **22.08.2027** (יורם אמר 28 – הנכון 22, לפי החשבונית ו־whois) – עד אז ה־DNS עדיין שם. התוכנית והדרך חזרה: `מעבר-לאתר-החדש.md`.
 
-**✅ המעבר בוצע 11.12.2026 בערב (יורם: "תפתח ותתחיל לעשות את כל הצעדים הדרושים"):** האתר החדש הוא **האתר הראשי על www.good-people10.co.il, פתוח לגוגל** (אותן כתובות → בלי ירידה בגוגל). ב־SITE123 שונו רק `@` A (4 כתובות GitHub) ו־`www` CNAME (`arnonyoram-lang.github.io`); MX/SPF לא נגעו. **www.good-people.co.il מפנה** לאותו דף באתר הראשי – מאגר ציבורי נפרד `arnonyoram-lang/anshim-tovim-redirect`. נכס Search Console לדומיין `good-people10.co.il` (אומת ב־TXT). לפני כן (11.12, כמה שעות): מצב ביניים על good-people.co.il, סגור לגוגל.
+**✅ המעבר בוצע 11.12.2026 בערב (יורם: "תפתח ותתחיל לעשות את כל הצעדים הדרושים"):** האתר החדש הוא **האתר הראשי על www.good-people10.co.il, פתוח לגוגל** (אותן כתובות → בלי ירידה בגוגל). ב־SITE123 שונו רק `@` A (4 כתובות GitHub) ו־`www` CNAME (`arnonyoram-lang.github.io`); MX/SPF לא נגעו. **www.good-people.co.il מפנה** לאותו דף באתר הראשי – מאגר ציבורי נפרד `arnonyoram-lang/anshim-tovim-redirect`. נכס Search Console לדומיין `good-people10.co.il` (אומת ב־TXT), מפת האתר נשלחה. https עובד בשני הדומיינים; `check:live` 59/0, `check:redirect` 56/0. לפני כן (11.12, כמה שעות): מצב ביניים על good-people.co.il, סגור לגוגל.
 מאגר **ציבורי** `arnonyoram-lang/anshim-tovim-site` (נפתח באישור יורם 11.12.2026: "כן, לפתוח") · דחיפה ל־`main` = עדכון האתר ב־www.good-people10.co.il.
 
 ## מבנה
