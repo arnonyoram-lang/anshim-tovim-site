@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "anshim-site", "runtimeExecutable": "node", "runtimeArgs": ["serve.mjs", "5194"], "port": 5194 }
+  ]
+}
