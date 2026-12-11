@@ -1,8 +1,8 @@
 // בונה את האתר כולו לתיקייה docs/ (משם GitHub Pages מגיש אותו).
-// הרצה:  node build.mjs                      → מצב ביניים (ברירת מחדל, מה שנמצא ב-git): האתר בדומיין השני www.good-people.co.il, סגור לגוגל
+// הרצה:  node build.mjs                      → האתר החי (ברירת מחדל מ-11.12.2026, מה שנמצא ב-git): www.good-people10.co.il, פתוח לגוגל + קובץ CNAME
+//         node build.mjs --mode=interim       → דרך חזרה בלבד: האתר על www.good-people.co.il, סגור לגוגל (כמו לפני המעבר)
 //         node build.mjs --mode=preview       → כתובת התצוגה הישנה ב-GitHub Pages (/anshim-tovim-site/), סגור לגוגל
 //         node build.mjs --mode=local         → בסיס / לבדיקה במחשב (לא נכנס לגוגל)
-//         node build.mjs --mode=live          → יום המעבר: www.good-people10.co.il, נכנס לגוגל + קובץ CNAME לדומיין
 // אין ספריות חיצוניות. כל התוכן ב-src/content.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,9 +12,9 @@ import { SITE, SERVICES, TOPICS, ROUTER, FACTS, JOBS, GALLERY, ARTICLES, ABOUT, 
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const ARGS = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v = '1'] = a.replace(/^--/, '').split('='); return [k, v]; }));
-const MODE = ARGS.mode || 'interim'; // ברירת מחדל = מצב ביניים (מה שנמצא ב-git). ביום המעבר: --mode=live
+const MODE = ARGS.mode || 'live'; // ברירת מחדל = האתר החי על good-people10.co.il (יורם, 11.12.2026: "תתחיל לעשות את כל הצעדים")
 if (!['local', 'preview', 'interim', 'live'].includes(MODE)) throw new Error('mode must be local | preview | interim | live');
-// מצב ביניים (מ-11.12.2026, החלטת יורם): האתר החדש עולה על הדומיין השני, סגור לגוגל; האתר הישן נשאר על good-people10.co.il
+// מצב ביניים (היה בשימוש 11.12.2026 עד המעבר): האתר על הדומיין השני, סגור לגוגל. נשאר רק כדרך חזרה.
 if (MODE === 'interim') SITE.domain = 'https://www.good-people.co.il';
 const BASE = ARGS.base || (MODE === 'preview' ? '/anshim-tovim-site/' : '/');
 const INDEXABLE = MODE === 'live';

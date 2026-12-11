@@ -1,3 +1,4 @@
-# סגור לגוגל עד יום המעבר (אז בונים עם --mode=live)
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://www.good-people10.co.il/sitemap.xml

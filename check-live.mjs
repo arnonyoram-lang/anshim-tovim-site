@@ -2,11 +2,16 @@
 // הרצה:
 //   node check-live.mjs                                   → האתר החי (https://www.good-people10.co.il)
 //   node check-live.mjs http://localhost:5194             → השרת המקומי (node serve.mjs)
-//   node check-live.mjs https://www.good-people.co.il     → מצב הביניים (הדומיין השני, סגור לגוגל)
+//   node check-live.mjs https://www.good-people.co.il     → הדומיין השני: כל כתובת חייבת להגיע לאותו דף באתר הראשי
 // בדומיין עצמו נבדק גם שכתובת בלי www ושכתובת http מגיעות לאתר.
 import { OLD_ALL } from './src/old-urls.mjs';
 
-const BASE = (process.argv[2] || 'https://www.good-people10.co.il').replace(/\/+$/, '');
+const MAIN = 'https://www.good-people10.co.il';
+const BASE = (process.argv[2] || MAIN).replace(/\/+$/, '');
+// good-people10.co.il = האתר הראשי, פתוח לגוגל · good-people.co.il = מפנה לאתר הראשי (מ-11.12.2026; לפני כן היה מצב ביניים סגור לגוגל)
+const DOMAINS = { [MAIN]: 'open', 'https://www.good-people.co.il': 'redirect' };
+const REDIRECT = DOMAINS[BASE] === 'redirect';
+const LANDS = REDIRECT ? MAIN : BASE; // לאן כל כתובת צריכה להגיע בסוף
 let fails = 0, passes = 0;
 const ok = (cond, msg) => { if (cond) passes++; else { fails++; console.log('✗ ' + msg); } };
 
@@ -29,34 +34,33 @@ for (const old of OLD_ALL) {
   const url = BASE + '/' + old.split('/').map(encodeURIComponent).join('/');
   try {
     const r = await land(url);
-    ok(r.status === 200 && !/הדף לא נמצא/.test(r.title), `/${old} → ${r.status} ${r.url} (${r.title})`);
+    ok(r.status === 200 && !/הדף לא נמצא/.test(r.title) && (!REDIRECT || r.url.startsWith(MAIN + '/')), `/${old} → ${r.status} ${r.url} (${r.title})`);
   } catch (e) { ok(false, `/${old} → שגיאה: ${e.message}`); }
 }
 
-for (const f of ['sitemap.xml', 'robots.txt']) {
-  try { const r = await fetch(BASE + '/' + f); ok(r.status === 200, `${f} → ${r.status}`); } catch (e) { ok(false, `${f} → ${e.message}`); }
+if (REDIRECT) {
+  // כתובת שלא קיימת: עדיין מגיעה לאתר הראשי (אין דף שגיאה של GitHub)
+  try { const r = await fetch(BASE + '/לא-קיים-בדיקה/'); const h = await r.text(); ok(h.includes('location.replace(' + JSON.stringify(MAIN)), `כתובת לא קיימת בדומיין השני לא מפנה לאתר הראשי (${r.status})`); }
+  catch (e) { ok(false, `כתובת לא קיימת → ${e.message}`); }
+} else {
+  for (const f of ['sitemap.xml', 'robots.txt']) {
+    try { const r = await fetch(BASE + '/' + f); ok(r.status === 200, `${f} → ${r.status}`); } catch (e) { ok(false, `${f} → ${e.message}`); }
+  }
 }
 
 // בדומיין אמיתי: כתובת בלי www וכתובת http מגיעות לאתר, ומצב הפתיחה לגוגל נכון
-// good-people10.co.il = האתר הראשי (פתוח לגוגל ביום המעבר) · good-people.co.il = מצב ביניים (חייב להישאר סגור לגוגל)
-const DOMAINS = { 'https://www.good-people10.co.il': 'open', 'https://www.good-people.co.il': 'closed' };
 if (DOMAINS[BASE]) {
   const host = new URL(BASE).host.replace(/^www\./, '');
   for (const alt of [`https://${host}/`, `http://www.${host}/`, `http://${host}/`]) {
-    try { const r = await land(alt); ok(r.status === 200 && r.url.startsWith(BASE + '/'), `${alt} → ${r.status} ${r.url}`); }
+    try { const r = await land(alt); ok(r.status === 200 && r.url.startsWith(LANDS + '/'), `${alt} → ${r.status} ${r.url}`); }
     catch (e) { ok(false, `${alt} → ${e.message}`); }
   }
-  try {
+  if (DOMAINS[BASE] === 'open') try {
     const robots = await (await fetch(BASE + '/robots.txt')).text();
     const home = await land(BASE + '/');
     const blocked = /Disallow: \/\s*$/m.test(robots), noindex = /name="robots" content="noindex/.test(home.html);
-    if (DOMAINS[BASE] === 'open') {
-      ok(!blocked, 'robots.txt חוסם את גוגל – האתר נבנה במצב סגור ולא במצב live');
-      ok(!noindex, 'דף הבית מסומן noindex – האתר נבנה במצב סגור ולא במצב live');
-    } else {
-      ok(blocked, 'robots.txt לא חוסם את גוגל – בדומיין הזה האתר חייב להישאר סגור לגוגל');
-      ok(noindex, 'דף הבית פתוח לגוגל – בדומיין הזה האתר חייב להישאר סגור לגוגל');
-    }
+    ok(!blocked, 'robots.txt חוסם את גוגל – האתר נבנה במצב סגור ולא במצב live');
+    ok(!noindex, 'דף הבית מסומן noindex – האתר נבנה במצב סגור ולא במצב live');
   } catch (e) { ok(false, `בדיקת מצב גוגל → ${e.message}`); }
 }
 
