@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- תמונת רקע לדף הפייסבוק (1640×856). צבעים וגופנים לפי DESIGN.md. נוצרת לתמונה עם: node פייסבוק/render-cover.mjs -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700&family=Rubik:wght@600;700;800&display=block">
+<style>
+  html, body { margin: 0; width: 1640px; height: 856px; overflow: hidden; }
+  body { position: relative; background: #FBFAF7; font-family: Heebo, sans-serif; color: #161A20; }
+  /* צילום העובדים של יורם – בצד שמאל, נמוג אל הרקע */
+  .photo { position: absolute; left: 0; top: 0; width: 820px; height: 856px;
+    background: url(../src/assets/img/workers-1600.webp) 42% 40% / cover; }
+  .photo::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to left, #FBFAF7 0, rgba(251,250,247,.85) 70px, rgba(251,250,247,0) 230px); }
+  /* פס צהוב דק בראש – כמו קו הקישוט שמתחת לכותרות באתר */
+  .bar { position: absolute; right: 120px; top: 166px; width: 120px; height: 10px; border-radius: 6px; background: #F4C430; }
+  .txt { position: absolute; right: 120px; top: 190px; width: 720px; }
+  .brand { font-family: Rubik, sans-serif; font-weight: 800; font-size: 124px; line-height: 1; color: #C63135; margin: 0; letter-spacing: -.01em; }
+  .tag { font-family: Rubik, sans-serif; font-weight: 600; font-size: 40px; line-height: 1.25; color: #13233A; margin: 16px 0 34px; }
+  .pills { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .pill { display: inline-flex; align-items: center; gap: 16px; padding: 12px 28px 12px 30px; border-radius: 999px;
+    background: #fff; box-shadow: 0 6px 18px rgba(19,35,58,.10); font-family: Rubik, sans-serif; font-weight: 700; font-size: 31px; }
+  .pill i { width: 20px; height: 20px; border-radius: 50%; flex: none; }
+  .y i { background: #F4C430; } .r i { background: #C63135; } .b i { background: #3E6DB5; }
+  /* כתובת האתר והטלפון – על הצילום, בתחתית משמאל (רחוק מתמונת הפרופיל שבצד ימין) */
+  .contact { position: absolute; left: 96px; bottom: 150px; display: inline-flex; align-items: center; gap: 18px;
+    padding: 14px 30px; border-radius: 999px; background: #13233A; color: #fff; direction: ltr;
+    font-family: Rubik, sans-serif; font-weight: 700; font-size: 30px; box-shadow: 0 8px 22px rgba(19,35,58,.28); }
+  .contact span { opacity: .55; }
+</style>
+</head>
+<body>
+  <div class="photo" role="img" aria-label="קבוצת עובדים באתר בנייה"></div>
+  <div class="bar"></div>
+  <div class="txt">
+    <h1 class="brand">אנשים טובים</h1>
+    <p class="tag">חיבור מוצלח מתחיל עם אנשים טובים</p>
+    <div class="pills">
+      <div class="pill y"><i></i>עובדים זרים לענף הבנייה</div>
+      <div class="pill r"><i></i>השמת מנהלי עבודה ומהנדסי ביצוע</div>
+      <div class="pill b"><i></i>חיבור קבלנים ויזמים לפרויקטים</div>
+    </div>
+  </div>
+  <div class="contact">www.good-people.co.il <span>|</span> 050-8224522</div>
+</body>
+</html>
