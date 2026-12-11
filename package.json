@@ -2,14 +2,15 @@
   "name": "anshim-tovim-site",
   "private": true,
   "type": "module",
-  "description": "האתר החדש של אנשים טובים (good-people10.co.il) – אתר סטטי בעברית, נבנה לתיקייה docs/",
+  "description": "האתר החדש של אנשים טובים – אתר סטטי בעברית, נבנה לתיקייה docs/. כרגע על www.good-people.co.il (סגור לגוגל); ביום המעבר על good-people10.co.il",
   "scripts": {
     "build": "node build.mjs",
+    "build:preview": "node build.mjs --mode=preview",
     "build:local": "node build.mjs --mode=local",
     "build:live": "node build.mjs --mode=live",
     "serve": "node serve.mjs",
     "test": "node build.mjs && node check.mjs",
-    "check:preview": "node check-live.mjs https://arnonyoram-lang.github.io/anshim-tovim-site",
+    "check:interim": "node check-live.mjs https://www.good-people.co.il",
     "check:live": "node check-live.mjs"
   }
 }

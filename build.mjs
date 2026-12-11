@@ -1,7 +1,8 @@
 // בונה את האתר כולו לתיקייה docs/ (משם GitHub Pages מגיש אותו).
-// הרצה:  node build.mjs                      → כתובת התצוגה ב-GitHub Pages (ברירת מחדל, לא נכנס לגוגל)
+// הרצה:  node build.mjs                      → מצב ביניים (ברירת מחדל, מה שנמצא ב-git): האתר בדומיין השני www.good-people.co.il, סגור לגוגל
+//         node build.mjs --mode=preview       → כתובת התצוגה הישנה ב-GitHub Pages (/anshim-tovim-site/), סגור לגוגל
 //         node build.mjs --mode=local         → בסיס / לבדיקה במחשב (לא נכנס לגוגל)
-//         node build.mjs --mode=live          → יום המעבר: נכנס לגוגל + קובץ CNAME לדומיין
+//         node build.mjs --mode=live          → יום המעבר: www.good-people10.co.il, נכנס לגוגל + קובץ CNAME לדומיין
 // אין ספריות חיצוניות. כל התוכן ב-src/content.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,8 +12,10 @@ import { SITE, SERVICES, TOPICS, ROUTER, FACTS, JOBS, GALLERY, ARTICLES, ABOUT, 
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const ARGS = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v = '1'] = a.replace(/^--/, '').split('='); return [k, v]; }));
-const MODE = ARGS.mode || 'preview'; // ברירת מחדל = כתובת התצוגה (מה שנמצא ב-git). ביום המעבר: --mode=live
-if (!['local', 'preview', 'live'].includes(MODE)) throw new Error('mode must be local | preview | live');
+const MODE = ARGS.mode || 'interim'; // ברירת מחדל = מצב ביניים (מה שנמצא ב-git). ביום המעבר: --mode=live
+if (!['local', 'preview', 'interim', 'live'].includes(MODE)) throw new Error('mode must be local | preview | interim | live');
+// מצב ביניים (מ-11.12.2026, החלטת יורם): האתר החדש עולה על הדומיין השני, סגור לגוגל; האתר הישן נשאר על good-people10.co.il
+if (MODE === 'interim') SITE.domain = 'https://www.good-people.co.il';
 const BASE = ARGS.base || (MODE === 'preview' ? '/anshim-tovim-site/' : '/');
 const INDEXABLE = MODE === 'live';
 const OUT = path.join(ROOT, 'docs');
@@ -770,8 +773,8 @@ writePage('404.html', build404());
 // sitemap + robots + קבצי GitHub Pages
 const sm = PAGES.filter(p => p.inSitemap).map(p => `  <url><loc>${abs(p.path)}</loc><lastmod>${TODAY}</lastmod><priority>${p.priority.toFixed(1)}</priority></url>`).join('\n');
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sm}\n</urlset>\n`);
-fs.writeFileSync(path.join(OUT, 'robots.txt'), INDEXABLE ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE.domain}/sitemap.xml\n` : `# תצוגה מקדימה – לא לסריקה. ביום המעבר בונים עם --mode=live\nUser-agent: *\nDisallow: /\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), INDEXABLE ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE.domain}/sitemap.xml\n` : `# סגור לגוגל עד יום המעבר (אז בונים עם --mode=live)\nUser-agent: *\nDisallow: /\n`);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
-if (MODE === 'live') fs.writeFileSync(path.join(OUT, 'CNAME'), new URL(SITE.domain).host + '\n');
+if (MODE === 'live' || MODE === 'interim') fs.writeFileSync(path.join(OUT, 'CNAME'), new URL(SITE.domain).host + '\n');
 
 console.log(`נבנה: ${PAGES.length} דפים, ${REDIRECTS.length} הפניות מכתובות ישנות · מצב ${MODE} · בסיס ${BASE} · ${INDEXABLE ? 'פתוח לגוגל' : 'סגור לגוגל (noindex)'}`);

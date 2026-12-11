@@ -11,7 +11,13 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'docs');
 const BASE = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/href="([^"]*)assets\/css\/style\.css/) || [, '/'])[1];
 // קישור פנימי → נתיב בתוך docs/ (קישור שלא מתחיל בתיקיית הבסיס ישבור באוויר → null)
 const local = s => { const d = decodeURIComponent(s); return d.startsWith(BASE) ? d.slice(BASE.length) : null; };
-const DOMAIN = 'https://www.good-people10.co.il';
+// הדומיין שהאתר נבנה אליו: לפי קובץ CNAME (מצב ביניים / live), אחרת הדומיין הראשי
+const MAIN = 'https://www.good-people10.co.il';
+const CNAME = path.join(ROOT, 'CNAME');
+const DOMAIN = fs.existsSync(CNAME) ? 'https://' + fs.readFileSync(CNAME, 'utf8').trim() : MAIN;
+// כל דומיין שאינו הראשי חייב להישאר סגור לגוגל (שלא יהיו שני אתרים עם אותו תוכן בגוגל)
+const MUST_BE_CLOSED = DOMAIN !== MAIN;
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 let fails = 0, passes = 0;
 const ok = (cond, msg) => { if (cond) passes++; else { fails++; console.log('✗ ' + msg); } };
 
@@ -55,7 +61,8 @@ for (const f of htmlFiles) {
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
   ok(desc.length >= 30 || rel === '404.html', `תיאור חסר/קצר: ${rel}`);
   ok(desc.length <= 200, `תיאור ארוך מדי (${desc.length}): ${rel}`);
-  ok(/<link rel="canonical" href="https:\/\/www\.good-people10\.co\.il\//.test(html), `canonical חסר: ${rel}`);
+  ok(new RegExp('<link rel="canonical" href="' + esc(DOMAIN) + '/').test(html), `canonical חסר: ${rel}`);
+  if (MUST_BE_CLOSED) ok(/<meta name="robots" content="noindex/.test(html), `דף פתוח לגוגל בדומיין ${DOMAIN}: ${rel}`);
   // קישורים ומקורות פנימיים
   for (const m of html.matchAll(/(?:href|src|data-full)="(\/[^"]*)"/g)) {
     const raw = m[1].split('#')[0].split('?')[0];
@@ -82,6 +89,7 @@ for (const l of locs) {
 }
 ok(fs.existsSync(path.join(ROOT, '404.html')), 'חסר 404.html');
 ok(fs.existsSync(path.join(ROOT, 'robots.txt')), 'חסר robots.txt');
+if (MUST_BE_CLOSED) ok(/Disallow: \/\s*$/m.test(fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8')), `robots.txt לא חוסם את גוגל בדומיין ${DOMAIN}`);
 
 console.log(`\n${fails ? '✗' : '✓'} ${passes} בדיקות עברו, ${fails} נכשלו · ${pages} דפים · ${OLD_ALL.length} כתובות ישנות נבדקו`);
 process.exit(fails ? 1 : 0);
