@@ -33,6 +33,7 @@
 - whois (isoc): רשם Domain The Net Technologies, בעלים יורם ארנון, תוקף 22.08.2027, Transfer Locked, NS `ns1/ns2.enter-system.com`.
 - DNS: A ‏`166.117.120.15`; www CNAME ‏`ssl.site123.com`; MX גוגל (1 aspmx, 5 alt1/alt2, 10 alt3/alt4); SPF ‏`v=spf1 include:spf.enter-system.com` (**בלי גוגל**); אין DKIM; אין DMARC.
 - מייל: Google Workspace, yoram@good-people10.co.il, משולם ישירות לגוגל (לא דרך SITE123).
+- **דומיין שני good-people.co.il** (נבדק 11.12.2026): של החברה, אצל הרשם גלקום (Communigal), תוקף 21.08.2027, הרשומות בגלקום. מופנה ל־SITE123 אבל SITE123 כבר לא מגיש אותו → **דף שגיאה** (403, ו־https לא נפתח). MX ל־`mailme.enter-system.com`. תיקון מומלץ: הפניה בגלקום אל `https://www.good-people10.co.il` (סעיף 10 בתוכנית המעבר).
 - האתר הישן: אין מדידת מבקרים; טופס → מייל מ־SITE123; כפתור וואטסאפ 0508224522; קישור ל"שאלות ותשובות" בפלטפורמה (`/faq` ב־Railway).
 
 ## יומן גרסאות
