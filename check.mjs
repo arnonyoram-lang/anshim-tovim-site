@@ -53,7 +53,7 @@ for (const f of htmlFiles) {
   const rel = path.relative(ROOT, f).replace(/\\/g, '/');
   const html = fs.readFileSync(f, 'utf8');
   ok(!/גאורגיה|גרוזיה/.test(html), `מופיעה גאורגיה: ${rel}`);
-  if (isRedirect(html)) { const t = local(refreshTarget(html).split('#')[0]); ok(resolve(t), `הפניה לדף שלא קיים: ${rel} → ${t}`); continue; }
+  if (isRedirect(html)) { const t = local(refreshTarget(html).split('#')[0]); ok(resolve(t), `הפניה לדף שלא קיים: ${rel} → ${t}`); if (!MUST_BE_CLOSED) ok(!/noindex/.test(html), `דף הפניה מסומן noindex (הערך שלו בגוגל לא יעבור): ${rel}`); continue; }
   pages++;
   ok(/<html lang="he" dir="rtl">/.test(html), `חסר lang/dir: ${rel}`);
   ok((html.match(/<h1[\s>]/g) || []).length === 1, `צריך בדיוק h1 אחד: ${rel}`);
@@ -63,6 +63,7 @@ for (const f of htmlFiles) {
   ok(desc.length <= 200, `תיאור ארוך מדי (${desc.length}): ${rel}`);
   ok(new RegExp('<link rel="canonical" href="' + esc(DOMAIN) + '/').test(html), `canonical חסר: ${rel}`);
   if (MUST_BE_CLOSED) ok(/<meta name="robots" content="noindex/.test(html), `דף פתוח לגוגל בדומיין ${DOMAIN}: ${rel}`);
+  else if (rel !== '404.html') ok(!/<meta name="robots" content="noindex/.test(html), `דף אמיתי סגור לגוגל באתר החי: ${rel}`);
   // קישורים ומקורות פנימיים
   for (const m of html.matchAll(/(?:href|src|data-full)="(\/[^"]*)"/g)) {
     const raw = m[1].split('#')[0].split('?')[0];

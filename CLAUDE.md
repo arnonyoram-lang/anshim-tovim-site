@@ -3,7 +3,7 @@
 ## מה זה
 אתר סטטי בעברית (RTL) שהחליף את האתר של יורם ב־SITE123 (www.good-people10.co.il). החבילה והדומיין ב־SITE123 בתוקף עד **22.08.2027** (יורם אמר 28 – הנכון 22, לפי החשבונית ו־whois) – עד אז ה־DNS עדיין שם. התוכנית והדרך חזרה: `מעבר-לאתר-החדש.md`.
 
-**✅ המעבר בוצע 11.12.2026 בערב (יורם: "תפתח ותתחיל לעשות את כל הצעדים הדרושים"):** האתר החדש הוא **האתר הראשי על www.good-people10.co.il, פתוח לגוגל** (אותן כתובות → בלי ירידה בגוגל). ב־SITE123 שונו רק `@` A (4 כתובות GitHub) ו־`www` CNAME (`arnonyoram-lang.github.io`); MX לא נגעו. **SPF תוקן** באותו ערב (יורם: "כן, לתקן"): `v=spf1 include:_spf.google.com include:spf.enter-system.com ~all`; DKIM/DMARC עדיין חסרים. **www.good-people.co.il מפנה** לאותו דף באתר הראשי – מאגר ציבורי נפרד `arnonyoram-lang/anshim-tovim-redirect`. נכס Search Console לדומיין `good-people10.co.il` (אומת ב־TXT), מפת האתר נשלחה. https עובד בשני הדומיינים; `check:live` 59/0, `check:redirect` 56/0. לפני כן (11.12, כמה שעות): מצב ביניים על good-people.co.il, סגור לגוגל.
+**✅ המעבר בוצע 11.12.2026 בערב (יורם: "תפתח ותתחיל לעשות את כל הצעדים הדרושים"):** האתר החדש הוא **האתר הראשי על www.good-people10.co.il, פתוח לגוגל** (אותן כתובות → בלי ירידה בגוגל). ב־SITE123 שונו רק `@` A (4 כתובות GitHub) ו־`www` CNAME (`arnonyoram-lang.github.io`); MX לא נגעו. **SPF תוקן** באותו ערב (יורם: "כן, לתקן"): `v=spf1 include:_spf.google.com include:spf.enter-system.com ~all`; DMARC נוסף (`v=DMARC1; p=none`, יורם: "כן, להוסיף"); DKIM עדיין חסר – מחכה לכניסה של יורם ל־admin.google.com. **www.good-people.co.il מפנה** לאותו דף באתר הראשי – מאגר ציבורי נפרד `arnonyoram-lang/anshim-tovim-redirect`. נכס Search Console לדומיין `good-people10.co.il` (אומת ב־TXT), מפת האתר נשלחה. https עובד בשני הדומיינים; `check:live` 59/0, `check:redirect` 56/0. לפני כן (11.12, כמה שעות): מצב ביניים על good-people.co.il, סגור לגוגל.
 מאגר **ציבורי** `arnonyoram-lang/anshim-tovim-site` (נפתח באישור יורם 11.12.2026: "כן, לפתוח") · דחיפה ל־`main` = עדכון האתר ב־www.good-people10.co.il.
 
 ## מבנה
@@ -12,7 +12,7 @@
   - `node build.mjs` = **live** (ברירת מחדל: בסיס `/`, דומיין `www.good-people10.co.il`, פתוח לגוגל, CNAME) · `--mode=interim` (רק דרך חזרה: good-people.co.il, סגור לגוגל) · `--mode=preview` (בסיס `/anshim-tovim-site/`, לא בשימוש) · `--mode=local` (בסיס `/`).
 - `build-redirect.mjs` — בונה מ־`docs/` את אתר ההפניה של www.good-people.co.il לתיקייה `הפניה/` (**מאגר git נפרד** `anshim-tovim-redirect`, ב־.gitignore של המאגר הזה): דף הפניה לכל כתובת + 404 שמעביר עם אותו נתיב. `npm run build:redirect`. כשמוסיפים דף חדש לאתר – להריץ, ולדחוף מתוך `הפניה/`.
 - `src/old-urls.mjs` — 26 הכתובות הישנות + 26 בערבית (`/t-ar-jo/`). משותף ל־`check.mjs` ול־`check-live.mjs`.
-- `check.mjs` — בדיקות על `docs/` (כתובות ישנות, קישורים, תמונות, כותרות, תיאור, canonical, h1 יחיד, JSON-LD, מפת אתר, אין גאורגיה). `npm test` = בנייה + בדיקה. מצב אחרון: 1133 עברו, 0 נכשלו. **שומר:** אם הדומיין (לפי `docs/CNAME`) אינו good-people10 – כל דף חייב noindex ו־robots חייב לחסום, אחרת נכשל.
+- `check.mjs` — בדיקות על `docs/` (כתובות ישנות, קישורים, תמונות, כותרות, תיאור, canonical, h1 יחיד, JSON-LD, מפת אתר, אין גאורגיה). `npm test` = בנייה + בדיקה. מצב אחרון: 1165 עברו, 0 נכשלו. באתר החי שום דף אמיתי ושום דף הפניה לא מסומן noindex (רק 404). **שומר:** אם הדומיין (לפי `docs/CNAME`) אינו good-people10 – כל דף חייב noindex ו־robots חייב לחסום, אחרת נכשל.
 - `check-live.mjs [כתובת]` — אותן כתובות ישנות מול שרת אמיתי. `npm run check:live` = www.good-people10.co.il (בודק גם בלי www, http, ושפתוח לגוגל). `npm run check:redirect` = www.good-people.co.il (כל כתובת חייבת להגיע לאותו דף ב־good-people10).
 - `serve.mjs` — שרת מקומי שמחקה GitHub Pages (301 לתיקייה בלי `/`, 404.html, ומסיר את הקידומת `/anshim-tovim-site`). פורט 5194. `.claude/launch.json` → `anshim-site`.
 - `src/assets/` — `css/style.css` (טוקנים ב־`:root`, ראה `DESIGN.md`), `js/main.js`, `img/` (webp שנוצרו מהמקור).
@@ -50,6 +50,7 @@
 - **1.3 (11.12.2026):** רענון דף הפייסבוק באישור יורם ("כן, להכניס"): תמונת רקע בסגנון האתר, ביוגרפיה, קטגוריות (סוכנות תעסוקה, מגייס), 3 שירותים, קישור לאתר, פוסט נעוץ בקול של יורם. אזור שירות לא הוגדר (פייסבוק מציע רק ערים).
 - **2.0 (11.12.2026, ערב):** **המעבר** – האתר החדש ראשי על www.good-people10.co.il, פתוח לגוגל (בנייה live כברירת מחדל). Search Console לדומיין (TXT ב־SITE123). ב־SITE123 שונו רק `@` A ו־`www` CNAME. good-people.co.il מפנה דף־לדף דרך מאגר חדש `anshim-tovim-redirect` (`build-redirect.mjs`). `check-live` בודק את הדומיין השני כהפניה. דרך חזרה: ראש `מעבר-לאתר-החדש.md`.
 - **2.1 (11.12.2026, ערב):** תיקון רשומת ה־SPF של good-people10 ב־SITE123 (הוספת גוגל, נשאר גם SITE123). https בשני הדומיינים, מפת האתר נשלחה לגוגל.
+- **2.2 (14.12.2026):** הודעת Search Console על דפים שלא באינדקס נבדקה (פירוט: סעיף 6 ב־`מעבר-לאתר-החדש.md`). הוסר `noindex` מ־34 דפי ההפניה באתר החי (נשאר במצבים הסגורים) – הוא מנע מהכתובות הישנות להעביר את הערך שלהן; הבדיקות שומרות על זה. DMARC תועד. לא לשנות את מבנה הכתובות (`/` בסוף). לבדוק שוב ~11.01.2027.
 
 ## פתוח
 ראה סעיף 9 ב־`מעבר-לאתר-החדש.md`: מייל להצגה, העברת דומיין, משרות + תאריכים, עין של יורם על נוסחים, מדידת מבקרים, ערבית.

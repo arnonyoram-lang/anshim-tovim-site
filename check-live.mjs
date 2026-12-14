@@ -17,16 +17,17 @@ const ok = (cond, msg) => { if (cond) passes++; else { fails++; console.log('✗
 
 // מוריד דף, עוקב אחרי הפניות של השרת ואחרי הפניית meta refresh (עד 4 קפיצות)
 async function land(url) {
-  let res, html = '', hops = 0;
+  let res, html = '', hops = 0, noindex = false; // noindex = באחת התחנות בדרך יש סימון שסוגר לגוגל
   for (;;) {
     res = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'anshim-site-check' } });
     html = await res.text();
+    if (/name="robots" content="noindex/.test(html)) noindex = true;
     const m = html.match(/http-equiv="refresh" content="0; url=([^"]+)"/);
     if (!m || hops++ >= 4) break;
     url = new URL(m[1], res.url).href;
   }
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
-  return { status: res.status, url: decodeURIComponent(res.url), title, html };
+  return { status: res.status, url: decodeURIComponent(res.url), title, html, noindex };
 }
 
 console.log(`בודק ${OLD_ALL.length} כתובות ישנות מול ${BASE} …`);
@@ -35,6 +36,7 @@ for (const old of OLD_ALL) {
   try {
     const r = await land(url);
     ok(r.status === 200 && !/הדף לא נמצא/.test(r.title) && (!REDIRECT || r.url.startsWith(MAIN + '/')), `/${old} → ${r.status} ${r.url} (${r.title})`);
+    if (DOMAINS[BASE]) ok(!r.noindex, `/${old} → מסומן noindex בדרך לדף, גוגל לא יעביר את הערך`);
   } catch (e) { ok(false, `/${old} → שגיאה: ${e.message}`); }
 }
 

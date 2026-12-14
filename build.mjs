@@ -718,14 +718,15 @@ REDIRECTS.push(['t-ar-jo/', '']);
 OLD_LEAF_SAME.forEach(x => REDIRECTS.push(['t-ar-jo/' + x + '/', x + '/']));
 GALLERY.forEach((g, i) => REDIRECTS.push(['t-ar-jo/פרויקטים/' + g.old + '/', 'פרויקטים/#p' + (i + 1)]));
 
+// באתר החי אין בדפי ההפניה noindex: גוגל מתייחס להפניה מיידית (0 שניות) כהפניה קבועה ומעביר את הערך לדף החדש,
+// ו-noindex היה אומר לו למחוק את הכתובת בלי להעביר (הודעת Search Console, 14.12.2026).
 function redirectPage(to) {
   const target = abs(to.split('#')[0]) + (to.includes('#') ? '#' + to.split('#')[1] : '');
   const local = u(to);
   return `<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <title>הדף עבר – אנשים טובים</title>
-<meta name="robots" content="noindex, follow">
-<link rel="canonical" href="${target}">
+${INDEXABLE ? '' : '<meta name="robots" content="noindex, follow">\n'}<link rel="canonical" href="${target}">
 <meta http-equiv="refresh" content="0; url=${local}">
 <script>location.replace(${JSON.stringify(local)});</script>
 </head><body><p>הדף עבר. <a href="${local}">להמשך לחץ כאן</a>.</p></body></html>
